@@ -1,0 +1,46 @@
+const jose = require('node-jose');
+
+// Dados criptografados
+const payload = ;
+
+// Key JWK
+const publicPrivateKey = ;
+
+// Função para descriptografar
+async function decrypt(key, encryptedPayload) {
+  const result = await jose.JWE
+    .createDecrypt(key)
+    .decrypt(encryptedPayload);
+  
+  const stringResult = result.plaintext.toString();
+  
+  // Tenta fazer parse do JSON, se não conseguir retorna a string
+  try {
+    return JSON.parse(stringResult);
+  } catch {
+    return stringResult;
+  }
+}
+
+// Função principal para descriptografar
+async function descriptografarMeusDados() {
+  try {
+    const jwkKey = await jose.JWK.asKey(publicPrivateKey, 'json');
+    const dadosDescriptografados = await decrypt(jwkKey, payload);
+
+    console.log(dadosDescriptografados);
+
+    
+  } catch (error) {
+    console.error('Mensagem:', error.message);
+    if (error.message.includes('kid')) {
+      console.error('KID da chave:', publicPrivateKey.kid);
+      console.error('Verifique se a chave está correta para este payload');
+    }
+    
+    return null;
+  }
+}
+
+// Executar a descriptografia
+console.log(descriptografarMeusDados());
